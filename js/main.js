@@ -106,7 +106,9 @@ function loop() {
       const raw = classifyDegree(left);
       const t = classifyTilt(left);
       const a = classifyAccidental(left, accStab.value || 0);
-      setText(gestureEl, (raw === 0 ? 'fist' : raw) + ' / ' + t.tilt + ' (' + t.deg.toFixed(0) + ' deg) / ' + ACC_LABEL[a] + ' / Quality hand (orange): ' + (m || 'none'));
+      // Nearest 5 deg keeps the debug string stable so setText can skip the DOM write.
+      const tiltDeg = Math.round(t.deg / 5) * 5;
+      setText(gestureEl, (raw === 0 ? 'fist' : raw) + ' / ' + t.tilt + ' (' + tiltDeg + ' deg) / ' + ACC_LABEL[a] + ' / Quality hand (orange): ' + (m || 'none'));
       update(degStab.push(raw), tiltStab.push(t.tilt), accStab.push(a), m);
     } else {
       setText(gestureEl, 'no chord hand');
