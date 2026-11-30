@@ -22,6 +22,27 @@ function fnBody(name) {
   throw new Error('unclosed ' + name);
 }
 
+describe('selector DOM cache', () => {
+  it('looks up mode, key, octave, ctype, and inv once', () => {
+    for (const id of ['mode', 'key', 'octave', 'ctype', 'inv']) {
+      const n = (main.match(new RegExp("\\$\\('" + id + "'\\)", 'g')) || []).length;
+      assert.equal(n, 1, id);
+    }
+  });
+
+  it('reads those selects from the cached elements in keyIndex and update', () => {
+    const keyIndexBody = fnBody('keyIndex');
+    const update = fnBody('update');
+    assert.match(keyIndexBody, /keyEl\.value/);
+    assert.doesNotMatch(keyIndexBody, /\$\(/);
+    assert.match(update, /modeEl\.value/);
+    assert.match(update, /octaveEl\.value/);
+    assert.match(update, /ctypeEl\.value/);
+    assert.match(update, /invEl\.value/);
+    assert.doesNotMatch(update, /\$\(/);
+  });
+});
+
 describe('readout DOM cache', () => {
   it('looks up gesture, degree, quality, qbadge, chord, and hud-chord once', () => {
     for (const id of ['gesture', 'degree', 'quality', 'qbadge', 'chord', 'hud-chord']) {

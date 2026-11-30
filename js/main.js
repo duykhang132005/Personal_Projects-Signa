@@ -23,6 +23,12 @@ const qualityEl = $('quality');
 const qbadgeEl = $('qbadge');
 const chordEl = $('chord');
 const hudChordEl = $('hud-chord');
+// Looked up once; the camera loop reads these selectors every frame.
+const modeEl = $('mode');
+const keyEl = $('key');
+const octaveEl = $('octave');
+const ctypeEl = $('ctype');
+const invEl = $('inv');
 
 function setChordText(t) {
   setText(chordEl, t);
@@ -35,9 +41,9 @@ function setStartState(text, disabled) {
   }
 }
 function keyModeLabel() {
-  const mode = $('mode').value;
+  const mode = modeEl.value;
   if (mode === 'free') return 'Free (no key)';
-  return $('key').value + ' ' + mode;
+  return keyEl.value + ' ' + mode;
 }
 function syncHudMeta() { $('hud-keymode').textContent = keyModeLabel(); }
 
@@ -56,7 +62,7 @@ let stream = null;
 let silencedId = null;   // chord silenced by Space/Esc; stays silent until the chord or a selector changes
 let suspendTimer = null; // delayed synth.suspend() after Stop
 
-function keyIndex() { return NOTE_NAMES.indexOf($('key').value); }
+function keyIndex() { return NOTE_NAMES.indexOf(keyEl.value); }
 
 function update(degree, tilt, acc, mod) {
   if (tilt !== 'hold' && tilt != null) lastTilt = tilt;
@@ -67,8 +73,8 @@ function update(degree, tilt, acc, mod) {
     showMuted();
     return;
   }
-  const base = buildChord(keyIndex(), $('mode').value, degree, lastTilt, octaveFromOffset($('octave').value), $('ctype').value, acc || 0, mod || null);
-  const c = invertChord(base, $('inv').value, lastNotes);
+  const base = buildChord(keyIndex(), modeEl.value, degree, lastTilt, octaveFromOffset(octaveEl.value), ctypeEl.value, acc || 0, mod || null);
+  const c = invertChord(base, invEl.value, lastNotes);
   const id = c.name + c.notes.join(',');
   if (silencedId !== null && id !== silencedId) silencedId = null;
   if (id !== playingKey && id !== silencedId) { synth.play(c.notes, c.bass); playingKey = id; lastNotes = c.notes; }
@@ -329,7 +335,7 @@ const rekey = () => {
     synth.setPreset($('sound').value);
   }
   playingKey = null; lastNotes = null; silencedId = null; degStab.value = null;
-  $('key').disabled = $('mode').value === 'free';
+  keyEl.disabled = modeEl.value === 'free';
   syncHudMeta();
 };
 
