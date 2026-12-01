@@ -170,8 +170,9 @@ $('start').addEventListener('click', async () => {
     synth.setPreset($('sound').value);
     await synth.resume();
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      status('Camera needs a secure page. Open it via http://localhost:8000 (not the Network IP).');
+      status('Camera needs a secure page. Open the localhost address your server printed (not the Network IP).');
       setStartState('Start playing', false);
+      if (synth) synth.suspend();
       return;
     }
     status('Starting camera...');
